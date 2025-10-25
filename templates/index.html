@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Smoke Detection Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style type="text/tailwindcss">
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings:
+        'FILL' 0,
+        'wght' 400,
+        'GRAD' 0,
+        'opsz' 48;
+    }
+  </style>
+</head>
+<body class="bg-black text-white">
+  <div class="flex h-screen">
+    <aside class="w-20 bg-gray-900 flex flex-col items-center py-6">
+      <div class="relative">
+        <div class="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center text-white font-bold text-lg">S</div>
+        <span class="absolute -top-1 -right-1 bg-red-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">3</span>
+      </div>
+      <div class="mt-8 space-y-6">
+        <span class="material-symbols-outlined text-gray-400 cursor-pointer">more_horiz</span>
+      </div>
+    </aside>
+    <main class="flex-1 p-8">
+      <header class="flex justify-between items-center mb-8">
+        <div>
+          <h1 class="text-3xl font-bold text-white">SMOKE DETECTION</h1>
+          <h1 class="text-3xl font-bold text-white">DASHBOARD</h1>
+        </div>
+        <div class="flex-1 max-w-lg mx-8">
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">menu</span>
+            <input class="w-full bg-gray-800 border border-gray-700 rounded-full py-3 pl-12 pr-12 text-white focus:ring-2 focus:ring-indigo-500" type="text" placeholder=""/>
+            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">person</span>
+          </div>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div class="text-right">
+            <p class="text-md text-gray-400" id="date"></p>
+          </div>
+          <div class="text-lg font-semibold text-white" id="time"></div>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="bg-gray-800 p-6 rounded-2xl flex flex-col items-center justify-center text-center">
+          <span class="material-symbols-outlined text-6xl text-gray-500">wifi</span>
+          <p id="sensorValue" class="text-6xl font-bold my-4 text-white">--</p>
+          <p class="text-lg text-gray-400">GAS SENSOR VALUE</p>
+        </div>
+        <div class="bg-gray-800 p-6 rounded-2xl flex flex-col items-center justify-center text-center">
+          <span id="statusIcon" class="material-symbols-outlined text-6xl text-gray-500">warning</span>
+          <p id="riskLevel" class="text-6xl font-bold my-4 text-gray-500">SAFE</p>
+          <p class="text-lg text-gray-400">RISK LEVEL</p>
+        </div>
+        <div class="bg-gray-800 p-6 rounded-2xl flex flex-col items-center justify-center text-center">
+          <span class="material-symbols-outlined text-6xl text-gray-500">schedule</span>
+          <p id="lastUpdated" class="text-6xl font-bold my-4 text-white">--</p>
+          <p class="text-lg text-gray-400">LAST UPDATED</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    async function updateData() {
+      try {
+        const response = await fetch('/data');
+        const data = await response.json();
+        const value = data.value;
+
+        document.getElementById('sensorValue').textContent = value;
+        document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+
+        const risk = document.getElementById('riskLevel');
+        const icon = document.getElementById('statusIcon');
+
+        if (value > 100) {
+          risk.textContent = 'DANGER';
+          risk.classList.remove('text-gray-500');
+          risk.classList.add('text-red-500');
+          icon.classList.add('text-red-500');
+          icon.classList.remove('text-gray-500');
+        } else {
+          risk.textContent = 'SAFE';
+          risk.classList.remove('text-red-500');
+          risk.classList.add('text-green-400');
+          icon.classList.remove('text-red-500');
+          icon.classList.add('text-green-400');
+        }
+
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      }
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('date').textContent = now.toDateString();
+      document.getElementById('time').textContent = now.toLocaleTimeString();
+    }
+
+    setInterval(updateData, 2000);
+    setInterval(updateClock, 1000);
+    updateClock();
+    updateData();
+  </script>
+</body>
+</html>
